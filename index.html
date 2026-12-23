@@ -59,9 +59,9 @@ async function start() {
   "companyName": "DefaultCompany",
   "productName": "hexcore",
   "productVersion": "0.1.0",
-  "dataUrl": "Build/317d95d99548.data.unityweb",
+  "dataUrl": "Build/eb07ee18e8e5.data.unityweb",
   "frameworkUrl": "Build/68b2783b658a.framework.js.unityweb",
-  "codeUrl": "Build/1895dbaad157.wasm.unityweb",
+  "codeUrl": "Build/fd8aa8d024f0.wasm.unityweb",
       onQuit: () => stop('SESSION ENDED')
     }, progress => {
       const percent = Math.round(progress * 100) + '%';
@@ -82,7 +82,7 @@ if (matchMedia('(pointer:coarse) and (hover:none)').matches) {
   get('pct').hidden = true;
 } else {
   const script = document.createElement('script');
-  script.src = 'Build/a1a3da9a8ac0.loader.js';
+  script.src = 'Build/54c29ede114a.loader.js';
   script.onload = start;
   script.onerror = () => stop('DOWNLOAD FAILED');
   document.head.append(script);
