@@ -8,6 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0b0d0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Hexcore / Grid Defense Playtest</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c2ff09'/%3E%3Cpath d='M6 5h7v8h6V5h7v22h-7v-8h-6v8H6z'/%3E%3C/svg%3E">
 <style>
@@ -39,6 +41,10 @@ canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch
   body{-webkit-user-select:none;user-select:none}
 }
 @media (pointer:coarse) and (hover:none) and (orientation:portrait){#turn{display:grid}}
+/* A phone on its side is short: the loading screen has to fit, with room for the full screen tip. */
+@media (max-height:480px){h1{font-size:56px;margin:12px 0}header{padding-bottom:8px}}
+#tip{margin-top:14px;padding-top:10px;border-top:3px solid;font-size:13px;line-height:1.5}
+#tip[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -50,16 +56,39 @@ canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch
       <h1>HEXCORE</h1>
       <div class="track"><div id="fill"></div></div>
       <article><span id="status" role="status">LOADING PLAYTEST</span><span id="pct">0%</span><button id="retry" hidden>RELOAD</button></article>
+      <div id="tip" hidden></div>
     </section>
   </div>
 </main>
 <div id="turn"><div>HEXCORE<br>TURN YOUR PHONE SIDEWAYS</div></div>
-<footer><strong>HEXCORE / PLAYTEST</strong><span id="keys">WASD PAN &nbsp; Q/E ROTATE &nbsp; WHEEL ZOOM &nbsp; SPACE PAUSE</span><button id="full" disabled>FULLSCREEN &#x26F6;</button></footer>
+<footer><strong>HEXCORE / PLAYTEST</strong><span id="keys">WASD PAN &nbsp; WHEEL ZOOM &nbsp; SPACE PAUSE</span><button id="full" disabled>FULLSCREEN &#x26F6;</button></footer>
 <script>
 const get = id => document.getElementById(id);
 const canvas = get('game');
 const phone = matchMedia('(pointer:coarse) and (hover:none)').matches;
 canvas.oncontextmenu = e => e.preventDefault();
+// Full screen on a phone. Android and tablets can be asked for it: the first touch of the game does that
+// and holds the screen sideways. An iPhone's Safari cannot be asked at all; there the only way to lose
+// the browser's bars is to put the page on the home screen and open it from there, so the loading
+// screen says how. Opened from the home screen (standalone) there is nothing to say.
+const root = document.documentElement;
+const goFull = root.requestFullscreen || root.webkitRequestFullscreen;
+const standalone = navigator.standalone === true || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+const iphone = /iPhone|iPod/.test(navigator.userAgent);
+if (phone && !standalone) {
+  if (iphone || !goFull) {
+    get('tip').textContent = 'FULL SCREEN: TAP THE SHARE BUTTON, THEN "ADD TO HOME SCREEN". OPEN HEXCORE FROM YOUR HOME SCREEN.';
+    get('tip').hidden = false;
+  } else {
+    canvas.addEventListener('touchend', () => {
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      try {
+        const asked = goFull.call(root, { navigationUI: 'hide' });
+        if (asked && asked.then) asked.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+      } catch (error) {}
+    });
+  }
+}
 get('retry').onclick = () => location.reload();
 function stop(message) {
   get('cover').hidden = false;
@@ -70,16 +99,19 @@ function stop(message) {
 }
 async function start() {
   try {
+    window.hexcoreSmallTextures = phone; // read by the game: the phone data file needs no further shrinking
     const player = await createUnityInstance(canvas, {
       "streamingAssetsUrl": "StreamingAssets",
   "companyName": "DefaultCompany",
   "productName": "hexcore",
   "productVersion": "0.1.0",
-  "dataUrl": "Build/51e3a98ae2f9.data.unityweb",
-  "frameworkUrl": "Build/60f1b4f3a8aa.framework.js.unityweb",
-  "codeUrl": "Build/d4023aac5490.wasm.unityweb",
+  "dataUrl": "Build/9073794eb41e.data.unityweb",
+  "frameworkUrl": "Build/8078e6277759.framework.js.unityweb",
+  "codeUrl": "Build/b6ee00ab808d.wasm.unityweb",
       // A phone's screen has three pixels per point; two is sharp enough and less than half the work.
       ...(phone ? { devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2) } : {}),
+      // Phones get their own data file: the same game, its pictures packed the way phones read them and half the size.
+      ...(phone ? { dataUrl: 'Build/782cf94698e3.data.unityweb' } : {}),
       onQuit: () => stop('SESSION ENDED')
     }, progress => {
       const percent = Math.round(progress * 100) + '%';
@@ -100,7 +132,7 @@ async function start() {
 if (phone) for (const type of ['gesturestart', 'gesturechange', 'dblclick'])
   document.addEventListener(type, e => e.preventDefault(), { passive: false });
 const script = document.createElement('script');
-script.src = 'Build/e9f4699fbe3d.loader.js';
+script.src = 'Build/0d9d28724602.loader.js';
 script.onload = start;
 script.onerror = () => stop('DOWNLOAD FAILED');
 document.head.append(script);
