@@ -105,13 +105,13 @@ async function start() {
   "companyName": "DefaultCompany",
   "productName": "hexcore",
   "productVersion": "0.1.0",
-  "dataUrl": "Build/a58bf64d3e06.data.unityweb",
+  "dataUrl": "Build/a5729148e61c.data.unityweb",
   "frameworkUrl": "Build/8078e6277759.framework.js.unityweb",
-  "codeUrl": "Build/c289fdb24944.wasm.unityweb",
+  "codeUrl": "Build/e342b9312e28.wasm.unityweb",
       // A phone's screen has three pixels per point; two is sharp enough and less than half the work.
       ...(phone ? { devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2) } : {}),
       // Phones get their own data file: the same game, its pictures packed the way phones read them and half the size.
-      ...(phone ? { dataUrl: 'Build/90e059e1ef6f.data.unityweb' } : {}),
+      ...(phone ? { dataUrl: 'Build/31b5785ef50a.data.unityweb' } : {}),
       onQuit: () => stop('SESSION ENDED')
     }, progress => {
       const percent = Math.round(progress * 100) + '%';
@@ -132,7 +132,7 @@ async function start() {
 if (phone) for (const type of ['gesturestart', 'gesturechange', 'dblclick'])
   document.addEventListener(type, e => e.preventDefault(), { passive: false });
 const script = document.createElement('script');
-script.src = 'Build/5468dd7e5e0c.loader.js';
+script.src = 'Build/f7793f44145c.loader.js';
 script.onload = start;
 script.onerror = () => stop('DOWNLOAD FAILED');
 document.head.append(script);
